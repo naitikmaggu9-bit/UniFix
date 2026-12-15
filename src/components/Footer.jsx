@@ -1,53 +1,75 @@
 import React from "react";
-import "./Footer.css";
+import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
-function Footer({ setActivePage }) {
+/**
+ * Footer Component (UniFix 2.0)
+ * Comprehensive campus technology footer with React Router links,
+ * campus maintenance unit contacts, and university credentials.
+ * (Syllabus: Lectures 1-6 & Lectures 43-48)
+ */
+export function Footer() {
+  const { isAdmin } = useAuth();
   return (
-    <footer className="footer">
+    <footer className="footer" role="contentinfo">
       <div className="container footer-content">
-        {/* Project Info */}
+        {/* Project & Institution Info */}
         <div className="footer-col brand-col">
           <div className="footer-brand">
             <span className="footer-logo">UniFix</span>
             <span className="footer-uni">Chitkara University</span>
           </div>
-          <p className="footer-tagline">"Report. Track. Resolve."</p>
+          <p className="footer-tagline">"Your Campus, Connected • Report. Track. Resolve."</p>
           <p className="footer-desc">
-            A centralized campus issue reporting and maintenance management
-            platform built for students, faculty, and administrative staff.
+            A next-generation centralized campus issue reporting and operations platform
+            engineered for students, faculty, and administrative departments.
           </p>
+          <div style={{ marginTop: "12px", display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            <span className="badge-tag" style={{ margin: 0, fontSize: "0.72rem", backgroundColor: "var(--bg-subtle)", color: "var(--text-main)" }}>
+              Chitkara University
+            </span>
+          </div>
         </div>
 
-        {/* Quick Navigation */}
+        {/* Quick Navigation Links */}
         <div className="footer-col">
-          <h4 className="footer-heading">Quick Navigation</h4>
+          <h4 className="footer-heading">Platform Navigation</h4>
           <ul className="footer-links">
-            <li><button onClick={() => setActivePage("home")}>Home Page</button></li>
-            <li><button onClick={() => setActivePage("report")}>Report Campus Issue</button></li>
-            <li><button onClick={() => setActivePage("complaints")}>Complaints Dashboard</button></li>
-            <li><button onClick={() => setActivePage("admin")}>Admin Management</button></li>
+            <li><Link to="/">Campus Home</Link></li>
+            <li><Link to="/dashboard">Student Command Center</Link></li>
+            <li><Link to="/complaints">Campus Complaints Feed</Link></li>
+            <li><Link to="/report">Report Maintenance Issue</Link></li>
+            {isAdmin && (
+              <li><Link to="/admin">Admin Management Portal</Link></li>
+            )}
+            <li><Link to="/facilities">🗺️ Campus Facilities & Map</Link></li>
+            <li><Link to="/feedback">Campus Feedback</Link></li>
           </ul>
         </div>
 
-        {/* Campus Support & Contacts */}
+        {/* Campus Support & Emergency Units */}
         <div className="footer-col team-col">
           <h4 className="footer-heading">Campus Maintenance Units</h4>
           <ul className="team-list">
             <li>
-              <span className="member-role">Electrical & AC:</span>
+              <span className="member-role">⚡ Electrical & AC:</span>
               <span className="member-desc">Galileo Block, Ext. 402</span>
             </li>
             <li>
-              <span className="member-role">Hostel Care:</span>
-              <span className="member-desc">Hostel Block 3 Office</span>
+              <span className="member-role">🏢 Hostel Care:</span>
+              <span className="member-desc">Hostel Block 3 Office, Ext. 312</span>
             </li>
             <li>
-              <span className="member-role">IT & Network:</span>
+              <span className="member-role">📶 IT & NOC:</span>
               <span className="member-desc">Turing Center, Room 108</span>
             </li>
             <li>
-              <span className="member-role">Sanitation:</span>
-              <span className="member-desc">Admin Block, Ground Floor</span>
+              <span className="member-role">🚰 Water & Sanitation:</span>
+              <span className="member-desc">Newton Block Ground Office</span>
+            </li>
+            <li>
+              <span className="member-role">📞 Campus Emergency:</span>
+              <span className="member-desc">1800-267-1999 (24x7)</span>
             </li>
           </ul>
         </div>
@@ -55,8 +77,12 @@ function Footer({ setActivePage }) {
 
       <div className="footer-bottom">
         <div className="container footer-bottom-inner">
-          <p>© 2025 UniFix • Chitkara University Campus Operations. All rights reserved.</p>
-          <p className="tech-badge">Secure Campus Portal • 24x7 Facility Services</p>
+          <p>© {new Date().getFullYear()} UniFix • Chitkara University Campus Operations.</p>
+          <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
+            <Link to="/settings" style={{ fontSize: "0.85rem", color: "inherit" }}>Settings</Link>
+            <span>•</span>
+            <Link to="/profile" style={{ fontSize: "0.85rem", color: "inherit" }}>My Profile</Link>
+          </div>
         </div>
       </div>
     </footer>

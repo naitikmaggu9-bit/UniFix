@@ -10,22 +10,16 @@ import QuickViewModal from "../components/complaints/QuickViewModal";
 import ConfirmDialog from "../components/common/ConfirmDialog";
 import Pagination from "../components/common/Pagination";
 import EmptyState from "../components/common/EmptyState";
-import "./AdminDashboard.css";
 
-/**
- * Administrator Operations Center Component (UniFix 2.0)
- * Demonstrates: KPI metrics, department workload visualizations, administrative CRUD operations,
- * department routing, status updating, deletion confirmation modal, audit logging, CSV export.
- * (Syllabus: Lectures 43-48, Lectures 49-54, Lectures 61-66)
- */
+
 export function AdminDashboard(props) {
-  // Support both context and legacy props
+
   const context = useComplaints();
   const complaints = props.complaints || context.complaints;
   const updateStatus = props.onUpdateStatus || context.updateStatus;
   const { assignDepartment, deleteComplaint, resetData, activityLog, stats } = context;
 
-  const { currentUser, switchRole } = useAuth();
+  const { currentUser } = useAuth();
   const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = useState("All");
@@ -47,7 +41,6 @@ export function AdminDashboard(props) {
 
   const statusOptions = ["Pending", "Under Review", "In Progress", "Resolved"];
 
-  // Filter complaints based on tab & search
   const filteredComplaints = useMemo(() => {
     return complaints.filter((item) => {
       // Tab filter
@@ -62,7 +55,6 @@ export function AdminDashboard(props) {
         matchesTab = item.priority === "High";
       }
 
-      // Search filter
       const q = searchTerm.toLowerCase().trim();
       const matchesSearch =
         !q ||
@@ -75,7 +67,7 @@ export function AdminDashboard(props) {
     });
   }, [complaints, activeTab, searchTerm]);
 
-  // Paginated complaints for table
+
   const totalItems = filteredComplaints.length;
   const totalPages = Math.ceil(totalItems / pageSize) || 1;
   const paginatedRows = useMemo(() => {
@@ -83,21 +75,18 @@ export function AdminDashboard(props) {
     return filteredComplaints.slice(start, start + pageSize);
   }, [filteredComplaints, currentPage, pageSize]);
 
-  // Handle department change
   const handleDepartmentChange = (id, newDept) => {
     if (assignDepartment) {
       assignDepartment(id, newDept);
     }
   };
 
-  // Handle status change
   const handleStatusChange = (id, newStatus) => {
     if (updateStatus) {
       updateStatus(id, newStatus);
     }
   };
 
-  // Handle delete action
   const handleConfirmDelete = () => {
     if (deleteTargetId && deleteComplaint) {
       deleteComplaint(deleteTargetId);
@@ -105,7 +94,6 @@ export function AdminDashboard(props) {
     }
   };
 
-  // Export Table to CSV
   const handleExportCSV = () => {
     const headers = ["Ticket ID", "Title", "Category", "Priority", "Status", "Department", "Location", "Student", "Date", "Upvotes"];
     const rows = complaints.map((c) => [
@@ -156,15 +144,6 @@ export function AdminDashboard(props) {
             <span className="live-dot" aria-hidden="true"></span>
             <span>Live Maintenance Dispatch</span>
           </div>
-
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={switchRole}
-            title="Switch demo persona to Student"
-          >
-            Switch to Student ⇄
-          </button>
         </div>
       </div>
 

@@ -3,12 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 
-/**
- * Register Component (Demonstration Registration)
- * Demonstrates: Controlled inputs, password match validation, email validation,
- * automatic demo login on submit.
- * (Syllabus: Lectures 19-24, Lectures 55-60)
- */
+
 export function Register() {
   const { register } = useAuth();
   const { showToast } = useToast();

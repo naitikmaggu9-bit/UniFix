@@ -6,14 +6,8 @@ import Modal from "../components/common/Modal";
 import StatusBadge from "../components/common/StatusBadge";
 import PriorityBadge from "../components/common/PriorityBadge";
 import SkeletonLoader from "../components/common/SkeletonLoader";
-import "./CampusMap.css";
 
-/**
- * Campus Facilities & Live Health Inspector Component
- * Integrates: Open-Meteo REST API (Live Weather & Facility Hazard Advisory),
- * interactive campus building block inspection, live complaint matching by zone.
- * (Syllabus: Lectures 43-48 & Lectures 67-72)
- */
+
 export function CampusMap() {
   const { complaints } = useComplaints();
   const navigate = useNavigate();
@@ -47,7 +41,6 @@ export function CampusMap() {
     };
   }, []);
 
-  // 8 Defined Campus Building Blocks & Zones
   const campusBlocks = [
     {
       id: "galileo",
@@ -123,7 +116,7 @@ export function CampusMap() {
     }
   ];
 
-  // Helper to retrieve complaints associated with a specific block
+
   const getBlockComplaints = (blockName) => {
     const key = blockName.toLowerCase().split(" ")[0];
     return complaints.filter((c) =>

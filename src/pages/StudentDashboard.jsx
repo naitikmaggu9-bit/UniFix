@@ -7,23 +7,16 @@ import StatCard from "../components/common/StatCard";
 import ComplaintCard from "../components/ComplaintCard";
 import QuickViewModal from "../components/complaints/QuickViewModal";
 import EmptyState from "../components/common/EmptyState";
-import "./StudentDashboard.css";
 
-/**
- * Student Command Center Component
- * Personalized dashboard for students to view their submitted complaints,
- * track status updates, view campus notices, and trigger rapid reporting.
- * Demonstrates: useMemo filtering, user identity association, tabbed views
- * (Syllabus: Lectures 43-48, Lectures 49-54)
- */
+
 export function StudentDashboard() {
-  const { currentUser, switchRole } = useAuth();
+  const { currentUser } = useAuth();
   const { complaints, stats } = useComplaints();
   const [activeTab, setActiveTab] = useState("myReports"); // "myReports" | "allCampus" | "announcements"
   const [selectedComplaint, setSelectedComplaint] = useState(null);
   const navigate = useNavigate();
 
-  // Filter complaints submitted by current user
+
   const myComplaints = useMemo(() => {
     return complaints.filter(
       (c) =>
@@ -70,14 +63,6 @@ export function StudentDashboard() {
           <Link to="/facilities" className="btn btn-secondary">
             🗺️ Campus Facilities Map
           </Link>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={switchRole}
-            title="Switch demo persona to Admin"
-          >
-            Switch to Admin ⇄
-          </button>
         </div>
       </div>
 

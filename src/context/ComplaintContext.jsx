@@ -158,6 +158,35 @@ export function ComplaintProvider({ children }) {
     [currentUser, showToast]
   );
 
+  // Submit student feedback rating for a resolved complaint
+  const submitFeedback = useCallback(
+    async (id, rating, comment = "") => {
+      try {
+        const updated = await complaintService.submitFeedback(
+          id,
+          rating,
+          comment,
+          currentUser.name
+        );
+        setComplaints((prev) =>
+          prev.map((c) => (String(c.id) === String(id) ? updated : c))
+        );
+        setActivityLog(getStoredActivityLog());
+
+        showToast({
+          type: "success",
+          title: "Feedback Recorded",
+          message: `Thank you for rating ticket #${String(id).slice(-4)} (${rating}/5).`
+        });
+        return updated;
+      } catch (err) {
+        showToast({ type: "error", title: "Feedback Error", message: err.message });
+        throw err;
+      }
+    },
+    [currentUser, showToast]
+  );
+
   // Delete complaint
   const deleteComplaint = useCallback(
     async (id) => {
@@ -262,6 +291,7 @@ export function ComplaintProvider({ children }) {
         assignDepartment,
         deleteComplaint,
         toggleUpvote,
+        submitFeedback,
         resetData
       }}
     >

@@ -4,20 +4,14 @@ import { useComplaints } from "../context/ComplaintContext";
 import ComplaintCard from "../components/ComplaintCard";
 import QuickViewModal from "../components/complaints/QuickViewModal";
 import StatCard from "../components/common/StatCard";
-import "./Home.css";
 
-/**
- * Home Page Component (UniFix 2.0)
- * Demonstrates: Split hero layout, live campus pulse metrics derived from Context API,
- * dynamic category navigation, recent community activity cards, quick view modal.
- * (Syllabus: Lectures 1-6, Lectures 25-30, Lectures 49-54)
- */
+
 export function Home() {
   const { complaints, stats, loading } = useComplaints();
   const [selectedComplaint, setSelectedComplaint] = useState(null);
   const navigate = useNavigate();
 
-  // Features of UniFix
+
   const features = [
     {
       id: 1,
@@ -83,32 +77,18 @@ export function Home() {
     { name: "Furniture & Classrooms", icon: "🔧", desc: "Chairs, projectors, whiteboards, podiums" }
   ];
 
-  // Helper to count issues in a category
+
   const getCategoryCount = (catName) => {
     return complaints.filter((c) =>
       c.category.toLowerCase().includes(catName.split(" ")[0].toLowerCase())
     ).length;
   };
 
-  // Recent 3 complaints for community activity
+
   const recentComplaints = complaints.slice(0, 3);
 
   return (
     <div className="home-page animate-fade-in">
-      {/* Live Campus Operations Ticker Banner */}
-      <div style={{ backgroundColor: "var(--secondary)", color: "#94a3b8", padding: "10px 0", borderBottom: "1px solid rgba(255,255,255,0.08)", fontSize: "0.85rem" }}>
-        <div className="container" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <span style={{ width: "8px", height: "8px", borderRadius: "50%", backgroundColor: "#22c55e", display: "inline-block", animation: "pulseGlow 1.5s infinite" }} />
-            <strong style={{ color: "#ffffff" }}>Campus Status:</strong>
-            <span>Active maintenance in progress • Optical NOC maintenance in Turing • RO filter audit in Newton Block</span>
-          </div>
-          <Link to="/facilities" style={{ color: "var(--accent-light)", fontWeight: 700, display: "flex", alignItems: "center", gap: "4px" }}>
-            View Zone Health Map →
-          </Link>
-        </div>
-      </div>
-
       {/* 1. Hero Section */}
       <section className="hero-section">
         <div className="container hero-split">

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from "react";
-import "./Modal.css";
 
 /**
  * Accessible Modal Component

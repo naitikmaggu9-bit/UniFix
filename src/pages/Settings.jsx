@@ -3,12 +3,6 @@ import { useComplaints } from "../context/ComplaintContext";
 import { useToast } from "../context/ToastContext";
 import ConfirmDialog from "../components/common/ConfirmDialog";
 
-/**
- * Settings Page Component
- * Demonstrates: Theme mode toggling (Dark/Light), layout density configuration,
- * notification preferences, and persistent localStorage state management.
- * (Syllabus: Lectures 43-48, Lectures 49-54)
- */
 export function Settings() {
   const { resetData } = useComplaints();
   const { showToast } = useToast();
@@ -34,7 +28,7 @@ export function Settings() {
     localStorage.setItem("unifix_theme", theme);
   }, [theme]);
 
-  // Apply density
+
   useEffect(() => {
     if (density === "compact") {
       document.documentElement.setAttribute("data-density", "compact");

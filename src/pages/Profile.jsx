@@ -1,20 +1,16 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useComplaints } from "../context/ComplaintContext";
 import { useToast } from "../context/ToastContext";
 import ComplaintCard from "../components/ComplaintCard";
 
-/**
- * Profile Page Component
- * Demonstrates: Controlled profile editing, Context synchronization,
- * user-associated complaint listing.
- * (Syllabus: Lectures 43-48, Lectures 49-54)
- */
+
 export function Profile() {
-  const { currentUser, updateProfile, switchRole, isAdmin } = useAuth();
+  const { currentUser, updateProfile, logout } = useAuth();
   const { complaints } = useComplaints();
   const { showToast } = useToast();
+  const navigate = useNavigate();
 
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(currentUser.name || "");
@@ -101,9 +97,12 @@ export function Profile() {
           <button
             type="button"
             className="btn btn-outline-primary btn-sm"
-            onClick={switchRole}
+            onClick={() => {
+              logout();
+              navigate("/", { replace: true });
+            }}
           >
-            Switch to {isAdmin ? "Student" : "Admin"} ⇄
+            Logout ↪
           </button>
         </div>
       </div>
