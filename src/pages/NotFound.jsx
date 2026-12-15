@@ -1,11 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-/**
- * NotFound 404 Component
- * Demonstrates: Catch-all route (*), friendly user guidance, quick recovery links
- * (Syllabus: Lectures 37-42)
- */
+
 export function NotFound() {
   return (
     <div

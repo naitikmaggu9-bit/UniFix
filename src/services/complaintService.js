@@ -176,6 +176,7 @@ export const complaintService = {
         modifiedItem = {
           ...item,
           status: newStatus,
+          ...(newStatus === "Pending" ? { feedback: null } : {}),
           timeline
         };
         return modifiedItem;
@@ -255,6 +256,59 @@ export const complaintService = {
 
     saveComplaints(updated);
     return targetComplaint;
+  },
+
+  /**
+   * Submit Student Feedback Rating for a Resolved Complaint
+   */
+  async submitFeedback(id, rating, comment = "", actor = "Student") {
+    await delay(100);
+    const complaints = getStoredComplaints();
+    const nowStr = new Date().toLocaleString("en-US", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+
+    let modifiedItem = null;
+    const trimmedComment = comment.trim();
+
+    const updated = complaints.map((item) => {
+      if (String(item.id) === String(id)) {
+        const timeline = Array.isArray(item.timeline) ? [...item.timeline] : [];
+        timeline.push({
+          status: item.status,
+          timestamp: nowStr,
+          note: trimmedComment
+            ? `Student rated resolution ${rating}/5 stars: "${trimmedComment}"`
+            : `Student rated resolution ${rating}/5 stars.`,
+          actor
+        });
+
+        modifiedItem = {
+          ...item,
+          feedback: {
+            rating,
+            comment: trimmedComment,
+            submittedAt: nowStr,
+            submittedBy: actor
+          },
+          timeline
+        };
+        return modifiedItem;
+      }
+      return item;
+    });
+
+    if (!modifiedItem) {
+      throw new Error(`Complaint #${id} not found.`);
+    }
+
+    saveComplaints(updated);
+    logActivity("FEEDBACK", `Complaint #${id} rated ${rating}/5 stars`, actor);
+    return modifiedItem;
   },
 
   /**

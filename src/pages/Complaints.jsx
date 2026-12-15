@@ -7,35 +7,27 @@ import QuickViewModal from "../components/complaints/QuickViewModal";
 import Pagination from "../components/common/Pagination";
 import SkeletonLoader from "../components/common/SkeletonLoader";
 import EmptyState from "../components/common/EmptyState";
-import "./Complaints.css";
 
-/**
- * Smart Complaint Explorer Component (UniFix 2.0)
- * Demonstrates: Debounced multi-field search, multi-axis filtering, sorting algorithms,
- * grid/list view toggle, controlled pagination, useSearchParams synchronization, useRef focus.
- * (Syllabus: Lectures 31-36, Lectures 61-66, Lectures 67-72)
- */
 export function Complaints() {
   const { complaints, loading } = useComplaints();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Search input with debounce hook
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebounce(searchInput, 250);
 
-  // Filters initialized from URL query params if present
+
   const [statusFilter, setStatusFilter] = useState(() => searchParams.get("status") || "All");
   const [categoryFilter, setCategoryFilter] = useState(() => searchParams.get("category") || "All");
   const [priorityFilter, setPriorityFilter] = useState("All");
   const [sortBy, setSortBy] = useState(() => searchParams.get("sort") || "newest");
-  const [viewMode, setViewMode] = useState("grid"); // "grid" | "list"
+  const [viewMode, setViewMode] = useState("grid"); 
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedComplaint, setSelectedComplaint] = useState(null);
 
   const searchInputRef = useRef(null);
   const pageSize = 6;
 
-  // Filter options
+
   const statusOptions = ["All", "Pending", "Under Review", "In Progress", "Resolved"];
   const categoryOptions = [
     "All",
@@ -48,12 +40,11 @@ export function Complaints() {
   ];
   const priorityOptions = ["All", "High", "Medium", "Low"];
 
-  // Reset to page 1 whenever filters change
+
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch, statusFilter, categoryFilter, priorityFilter, sortBy]);
 
-  // Sync with URL query parameters when props change
   useEffect(() => {
     const cat = searchParams.get("category");
     if (cat) setCategoryFilter(cat);
@@ -61,11 +52,9 @@ export function Complaints() {
     if (st) setStatusFilter(st);
   }, [searchParams]);
 
-  // Multi-field filtering and sorting using useMemo
   const filteredAndSorted = useMemo(() => {
     let result = [...complaints];
 
-    // 1. Status Filter
     if (statusFilter !== "All") {
       result = result.filter((item) => {
         const itemStatus = (item.status || "").toLowerCase();
@@ -77,21 +66,18 @@ export function Complaints() {
       });
     }
 
-    // 2. Category Filter
     if (categoryFilter !== "All") {
       result = result.filter((item) =>
         item.category.toLowerCase().includes(categoryFilter.toLowerCase())
       );
     }
 
-    // 3. Priority Filter
     if (priorityFilter !== "All") {
       result = result.filter(
         (item) => (item.priority || "Medium").toLowerCase() === priorityFilter.toLowerCase()
       );
     }
 
-    // 4. Debounced Search across Title, Description, Location, ID, and Student
     if (debouncedSearch.trim()) {
       const q = debouncedSearch.toLowerCase().trim();
       result = result.filter((item) => {
@@ -106,7 +92,6 @@ export function Complaints() {
       });
     }
 
-    // 5. Sorting
     result.sort((a, b) => {
       if (sortBy === "newest") {
         return Number(b.id) - Number(a.id);
@@ -132,7 +117,7 @@ export function Complaints() {
     return result;
   }, [complaints, statusFilter, categoryFilter, priorityFilter, debouncedSearch, sortBy]);
 
-  // Pagination calculation
+  
   const totalItems = filteredAndSorted.length;
   const totalPages = Math.ceil(totalItems / pageSize) || 1;
   const paginatedComplaints = useMemo(() => {

@@ -19,7 +19,9 @@ export function QuickViewModal({ complaint, isOpen, onClose }) {
 
   const handleCopyId = () => {
     const ticketId = `#UNIFIX-${String(complaint.id).slice(-4)}`;
-    navigator.clipboard.writeText(ticketId);
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(ticketId).catch(() => {});
+    }
     showToast({
       type: "info",
       title: "Copied to Clipboard",

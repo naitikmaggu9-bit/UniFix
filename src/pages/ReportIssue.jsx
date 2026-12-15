@@ -4,16 +4,8 @@ import { useComplaints } from "../context/ComplaintContext";
 import { useAuth } from "../context/AuthContext";
 import StatusBadge from "../components/common/StatusBadge";
 import PriorityBadge from "../components/common/PriorityBadge";
-import "./ReportIssue.css";
 
-/**
- * ReportIssue Component (UniFix 2.0)
- * Multi-step verified reporting workflow:
- * Step 1: Identify Issue -> Step 2: Add Details & Location -> Step 3: Review & Submit.
- * Demonstrates: Controlled components, multi-step validation, character limits,
- * file preview simulation, duplicate submission prevention, and Context mutation.
- * (Syllabus: Lectures 19-24, Lectures 55-60)
- */
+
 export function ReportIssue({ onAddComplaint }) {
   const { addComplaint } = useComplaints();
   const { currentUser } = useAuth();
@@ -56,7 +48,7 @@ export function ReportIssue({ onAddComplaint }) {
     "General Maintenance"
   ];
 
-  // Auto-route department based on category
+  
   const handleCategoryChange = (e) => {
     const selected = e.target.value;
     setCategory(selected);
@@ -75,7 +67,7 @@ export function ReportIssue({ onAddComplaint }) {
     }
   };
 
-  // Step 1 Validation
+
   const validateStep1 = () => {
     const errs = {};
     if (!issueTitle.trim()) {
@@ -89,7 +81,7 @@ export function ReportIssue({ onAddComplaint }) {
     return Object.keys(errs).length === 0;
   };
 
-  // Step 2 Validation
+
   const validateStep2 = () => {
     const errs = {};
     if (!location.trim()) {
@@ -143,7 +135,7 @@ export function ReportIssue({ onAddComplaint }) {
 
       const created = await addComplaint(payload);
 
-      // Support legacy prop if passed
+     
       if (onAddComplaint) {
         onAddComplaint(created);
       }

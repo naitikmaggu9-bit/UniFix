@@ -3,6 +3,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 const AuthContext = createContext(null);
 
 const AUTH_STORAGE_KEY = "unifix_auth_user_v2";
+const AUTH_SESSION_KEY = "unifix_is_authenticated";
 
 const DEFAULT_STUDENT = {
   id: "std-001",
@@ -44,6 +45,14 @@ export function AuthProvider({ children }) {
     }
   });
 
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    try {
+      return sessionStorage.getItem(AUTH_SESSION_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
+
   useEffect(() => {
     try {
       localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(currentUser));
@@ -54,8 +63,16 @@ export function AuthProvider({ children }) {
 
   // Demo Login
   const login = (email, role = "student") => {
-    if (role === "admin" || email.toLowerCase().includes("admin")) {
-      setCurrentUser(DEFAULT_ADMIN);
+    if (role === "admin" || (email && email.toLowerCase().includes("admin") && role !== "student")) {
+      const adminUser = {
+        ...DEFAULT_ADMIN,
+        email: email || DEFAULT_ADMIN.email
+      };
+      setCurrentUser(adminUser);
+      setIsAuthenticated(true);
+      try {
+        sessionStorage.setItem(AUTH_SESSION_KEY, "true");
+      } catch {}
       return { success: true, role: "admin" };
     } else {
       const studentUser = {
@@ -63,6 +80,10 @@ export function AuthProvider({ children }) {
         email: email || DEFAULT_STUDENT.email
       };
       setCurrentUser(studentUser);
+      setIsAuthenticated(true);
+      try {
+        sessionStorage.setItem(AUTH_SESSION_KEY, "true");
+      } catch {}
       return { success: true, role: "student" };
     }
   };
@@ -81,11 +102,19 @@ export function AuthProvider({ children }) {
       avatar: userData.role === "admin" ? "🏛️" : "👨‍🎓"
     };
     setCurrentUser(newUser);
+    setIsAuthenticated(true);
+    try {
+      sessionStorage.setItem(AUTH_SESSION_KEY, "true");
+    } catch {}
     return { success: true, user: newUser };
   };
 
   const logout = () => {
+    setIsAuthenticated(false);
     setCurrentUser(DEFAULT_STUDENT);
+    try {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+    } catch {}
   };
 
   const switchRole = () => {
@@ -110,6 +139,7 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider
       value={{
         currentUser,
+        isAuthenticated,
         isAdmin,
         isStudent,
         login,

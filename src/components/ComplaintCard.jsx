@@ -1,50 +1,57 @@
-import React, { useState } from "react";
-import "./ComplaintCard.css";
+import React from "react";
+import { Link } from "react-router-dom";
+import StatusBadge from "./common/StatusBadge";
+import PriorityBadge from "./common/PriorityBadge";
+import { useComplaints } from "../context/ComplaintContext";
+import { useAuth } from "../context/AuthContext";
 
-// Reusable ComplaintCard Component
-// Demonstrates: Components, Props, useState, Conditional Rendering
-function ComplaintCard({ title, category, location, status, upvotes: initialUpvotes, description, date }) {
-  // useState to manage upvote count and active state locally
-  const [upvotes, setUpvotes] = useState(initialUpvotes || 0);
-  const [hasUpvoted, setHasUpvoted] = useState(false);
+/**
+ * ComplaintCard Component
+ * Displays individual campus complaint with live upvoting, quick view, and routing.
+ * Demonstrates: Component props, Context integration, accessible button nesting, conditional rendering
+ * (Syllabus: Lectures 25-30, Lectures 49-54)
+ */
+function ComplaintCard(props) {
+  // Support either full complaint object prop or individual props for backwards compatibility
+  const complaint = props.complaint || props;
+  const {
+    id,
+    title,
+    category,
+    location,
+    status,
+    upvotes = 0,
+    upvotedBy = [],
+    description,
+    date,
+    priority = "Medium"
+  } = complaint;
 
-  // Handle Upvote click
-  const handleUpvote = () => {
-    if (hasUpvoted) {
-      setUpvotes(upvotes - 1);
-      setHasUpvoted(false);
-    } else {
-      setUpvotes(upvotes + 1);
-      setHasUpvoted(true);
-    }
-  };
+  const { onQuickView } = props;
+  const { toggleUpvote } = useComplaints();
+  const { currentUser } = useAuth();
 
-  // Helper function for conditional status badge styling & icon
-  const getStatusBadge = () => {
-    if (status === "Resolved") {
-      return <span className="status-badge status-resolved">✓ Resolved</span>;
-    } else if (status === "In Progress") {
-      return <span className="status-badge status-progress">⏳ In Progress</span>;
-    } else if (status === "Under Review") {
-      return <span className="status-badge status-review">🔍 Under Review</span>;
-    } else {
-      return <span className="status-badge status-pending">📌 Pending</span>;
-    }
-  };
+  const userEmail = currentUser?.email || "student@chitkara.edu.in";
+  const hasUpvoted = upvotedBy?.includes(userEmail);
 
-  // Helper function for category icon
   const getCategoryIcon = () => {
     switch (category) {
+      case "Wi-Fi & Internet":
       case "Wi-Fi":
         return "📶";
+      case "Electricity & Lights":
       case "Electricity":
         return "⚡";
+      case "Water Leakage":
       case "Water":
         return "🚰";
+      case "Cleanliness & Sanitation":
       case "Cleanliness":
         return "🧹";
+      case "Hostel Maintenance":
       case "Hostel":
         return "🏢";
+      case "Furniture & Classrooms":
       case "Maintenance":
         return "🔧";
       default:
@@ -52,49 +59,120 @@ function ComplaintCard({ title, category, location, status, upvotes: initialUpvo
     }
   };
 
+  const handleUpvoteClick = (e) => {
+    e.stopPropagation();
+    if (id) {
+      toggleUpvote(id);
+    }
+  };
+
+  const handleQuickViewClick = (e) => {
+    e.stopPropagation();
+    if (onQuickView) {
+      onQuickView(complaint);
+    }
+  };
+
+  const getProgressClass = () => {
+    const s = (status || "").toLowerCase();
+    if (s === "resolved") return "prog-resolved";
+    if (s === "in progress") return "prog-progress";
+    if (s === "under review" || s === "review") return "prog-review";
+    return "prog-pending";
+  };
+
   return (
-    <div className="complaint-card">
-      {/* Top Meta: Category & Status Badge */}
+    <article className="complaint-card" aria-labelledby={`complaint-title-${id}`}>
+      {/* Mini Progress Track */}
+      <div className="card-mini-progress" title={`Status: ${status}`}>
+        <div className={`card-mini-progress-fill ${getProgressClass()}`} />
+      </div>
+
+      {/* Top Meta: Category, Priority, and Status Badge */}
       <div className="card-top-meta">
         <span className="card-category">
           <span className="cat-icon">{getCategoryIcon()}</span>
-          {category}
+          <span>{category}</span>
         </span>
-        {/* Conditional Rendering of Status Badge */}
-        {getStatusBadge()}
+        <div className="card-badges">
+          <PriorityBadge priority={priority} />
+          <StatusBadge status={status} />
+        </div>
       </div>
 
-      {/* Title */}
-      <h3 className="card-title">{title}</h3>
+      {/* Accessible Title Link leading to details page */}
+      {id ? (
+        <Link to={`/complaints/${id}`} className="card-title-link">
+          <h3 id={`complaint-title-${id}`} className="card-title">
+            {title}
+          </h3>
+        </Link>
+      ) : (
+        <h3 className="card-title">{title}</h3>
+      )}
 
-      {/* Description if provided */}
+      {/* Description */}
       {description && <p className="card-description">{description}</p>}
 
-      {/* Location info */}
+      {/* Location */}
       <div className="card-location">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
           <circle cx="12" cy="10" r="3"></circle>
         </svg>
         <span>{location}</span>
       </div>
 
-      {/* Footer Info: Upvote Button & Date */}
+      {/* Footer Meta & Independent Actions */}
       <div className="card-footer">
         {date && <span className="card-date">🗓️ {date}</span>}
-        
-        {/* Upvote button utilizing useState */}
-        <button
-          className={`upvote-btn ${hasUpvoted ? "upvoted" : ""}`}
-          onClick={handleUpvote}
-          title={hasUpvoted ? "Remove Upvote" : "Upvote this issue"}
-        >
-          <span className="upvote-arrow">▲</span>
-          <span className="upvote-text">Upvote</span>
-          <span className="upvote-count">{upvotes}</span>
-        </button>
+
+        <div className="card-actions">
+          {onQuickView && (
+            <button
+              type="button"
+              className="btn-card-action"
+              onClick={handleQuickViewClick}
+              title="Quick view details"
+            >
+              👁️ Quick View
+            </button>
+          )}
+
+          {id && (
+            <Link
+              to={`/complaints/${id}`}
+              className="btn-card-action"
+              title="View full tracking timeline"
+            >
+              Track →
+            </Link>
+          )}
+
+          <button
+            type="button"
+            className={`upvote-btn ${hasUpvoted ? "upvoted" : ""}`}
+            onClick={handleUpvoteClick}
+            title={hasUpvoted ? "Remove Upvote" : "Upvote this campus issue"}
+            aria-pressed={hasUpvoted}
+          >
+            <span className="upvote-arrow">▲</span>
+            <span className="upvote-text">Upvote</span>
+            <span className="upvote-count">{upvotes}</span>
+          </button>
+        </div>
       </div>
-    </div>
+    </article>
   );
 }
 

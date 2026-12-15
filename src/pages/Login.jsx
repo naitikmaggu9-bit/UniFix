@@ -4,9 +4,8 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 
 /**
- * Login Component (Demonstration Authentication)
- * Demonstrates: Controlled login forms, validation, role switching, redirect after login
- * (Syllabus: Lectures 19-24, Lectures 55-60)
+ * Login Page (UniFix Entry Gate)
+ * Features a 2-option Student / Admin role switcher combined directly into the login screen.
  */
 export function Login() {
   const { login } = useAuth();
@@ -14,12 +13,19 @@ export function Login() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = location.state?.from?.pathname || "/dashboard";
+  const from = location.state?.from?.pathname;
 
-  const [email, setEmail] = useState("");
   const [role, setRole] = useState("student");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+
+  const isAdminRole = role === "admin";
+
+  const handleRoleSelect = (selectedRole) => {
+    setRole(selectedRole);
+    setError("");
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -28,95 +34,214 @@ export function Login() {
       return;
     }
 
-    login(email, role);
+    login(email.trim(), role);
     showToast({
       type: "success",
       title: "Authenticated",
-      message: `Signed in as ${role === "admin" ? "Campus Administrator" : "Student"}.`
+      message: `Signed in as ${isAdminRole ? "Campus Administrator" : "Student"}.`
     });
-    navigate(role === "admin" ? "/admin" : from, { replace: true });
+    navigate(isAdminRole ? "/admin" : from || "/", { replace: true });
   };
 
-  const handleDemoStudent = () => {
-    login("aarav.sharma@chitkara.edu.in", "student");
-    showToast({
-      type: "success",
-      title: "Student Demo Persona",
-      message: "Signed in as Aarav Sharma."
-    });
-    navigate("/dashboard");
-  };
-
-  const handleDemoAdmin = () => {
-    login("admin@chitkara.edu.in", "admin");
-    showToast({
-      type: "success",
-      title: "Administrator Persona",
-      message: "Signed in as Campus Administrator."
-    });
-    navigate("/admin");
+  const handleQuickDemoLogin = () => {
+    if (isAdminRole) {
+      login("admin@chitkara.edu.in", "admin");
+      showToast({
+        type: "success",
+        title: "Administrator Persona",
+        message: "Signed in as Dr. Sandeep Chauhan (Admin)."
+      });
+      navigate("/admin", { replace: true });
+    } else {
+      login("aarav.sharma@chitkara.edu.in", "student");
+      showToast({
+        type: "success",
+        title: "Student Demo Persona",
+        message: "Signed in as Aarav Sharma (Student)."
+      });
+      navigate(from || "/", { replace: true });
+    }
   };
 
   return (
-    <div className="container animate-fade-in" style={{ paddingTop: "48px", paddingBottom: "60px", maxWidth: "480px" }}>
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        alignItems: "center",
+        padding: "32px 16px",
+        backgroundColor: "var(--bg-page)"
+      }}
+    >
+      {/* University Context Header */}
+      <div style={{ textAlign: "center", marginBottom: "20px" }}>
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "10px",
+            marginBottom: "6px"
+          }}
+        >
+          <div className="brand-icon" aria-hidden="true">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+            </svg>
+          </div>
+          <div style={{ textAlign: "left" }}>
+            <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--text-main)", lineHeight: 1.1 }}>
+              UniFix
+            </div>
+            <div style={{ fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 600 }}>
+              Chitkara University • Campus Portal
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Login Card */}
       <div
+        className="animate-fade-in"
         style={{
+          width: "100%",
+          maxWidth: "460px",
           backgroundColor: "var(--bg-surface)",
           borderRadius: "var(--radius-xl)",
-          padding: "36px",
+          padding: "32px",
           border: "1px solid var(--border-color)",
           boxShadow: "var(--shadow-md)"
         }}
       >
-        <div style={{ textAlign: "center", marginBottom: "24px" }}>
-          <div className="badge-tag">Chitkara Single Sign-On Demo</div>
-          <h1 style={{ fontSize: "1.75rem", fontWeight: 800, color: "var(--text-main)" }}>
+        <div style={{ textAlign: "center", marginBottom: "20px" }}>
+          <div className="badge-tag">Chitkara Single Sign-On</div>
+          <h1 style={{ fontSize: "1.65rem", fontWeight: 800, color: "var(--text-main)", margin: "6px 0 4px" }}>
             Sign In to UniFix
           </h1>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", marginTop: "4px" }}>
-            Access student grievances, maintenance tracking, and campus facilities.
+          <p style={{ color: "var(--text-muted)", fontSize: "0.88rem", margin: 0 }}>
+            {isAdminRole
+              ? "Sign in as Campus Administrator to manage and resolve grievances."
+              : "Sign in as a Student to report campus issues and track resolutions."}
           </p>
         </div>
 
-        {/* Quick Demo Fill Buttons */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginBottom: "20px" }}>
+        {/* 2-Option Switch: Student vs Admin */}
+        <div
+          role="group"
+          aria-label="Switch login role"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: "8px",
+            padding: "6px",
+            backgroundColor: "var(--bg-subtle)",
+            borderRadius: "var(--radius-lg)",
+            border: "1px solid var(--border-color)",
+            marginBottom: "20px"
+          }}
+        >
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
-            style={{ width: "100%", justifyContent: "center" }}
-            onClick={handleDemoStudent}
+            onClick={() => handleRoleSelect("student")}
+            aria-pressed={!isAdminRole}
+            style={{
+              padding: "10px 12px",
+              borderRadius: "var(--radius-md)",
+              border: "none",
+              cursor: "pointer",
+              fontWeight: 700,
+              fontSize: "0.86rem",
+              transition: "all var(--transition-fast)",
+              backgroundColor: !isAdminRole ? "var(--primary)" : "transparent",
+              color: !isAdminRole ? "#ffffff" : "var(--text-muted)",
+              boxShadow: !isAdminRole ? "var(--shadow-sm)" : "none"
+            }}
           >
-            ⚡ Quick Demo: Student (Aarav Sharma)
+            👨‍🎓 Switch to Student
           </button>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
-            style={{ width: "100%", justifyContent: "center" }}
-            onClick={handleDemoAdmin}
+            onClick={() => handleRoleSelect("admin")}
+            aria-pressed={isAdminRole}
+            style={{
+              padding: "10px 12px",
+              borderRadius: "var(--radius-md)",
+              border: "none",
+              cursor: "pointer",
+              fontWeight: 700,
+              fontSize: "0.86rem",
+              transition: "all var(--transition-fast)",
+              backgroundColor: isAdminRole ? "var(--primary)" : "transparent",
+              color: isAdminRole ? "#ffffff" : "var(--text-muted)",
+              boxShadow: isAdminRole ? "var(--shadow-sm)" : "none"
+            }}
           >
-            🛡️ Quick Demo: Administrator (Dr. Sandeep)
+            🏛️ Switch to Admin
           </button>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", margin: "16px 0", color: "var(--text-muted)", fontSize: "0.8rem" }}>
+        {/* One-Click Demo Sign In for the Selected Mode */}
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          style={{ width: "100%", justifyContent: "center", marginBottom: "16px" }}
+          onClick={handleQuickDemoLogin}
+        >
+          {isAdminRole
+            ? "🛡️ Quick Demo Login: Administrator (Dr. Sandeep)"
+            : "⚡ Quick Demo Login: Student (Aarav Sharma)"}
+        </button>
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            margin: "14px 0",
+            color: "var(--text-muted)",
+            fontSize: "0.8rem"
+          }}
+        >
           <hr style={{ flex: 1, borderColor: "var(--border-color)" }} />
           <span>or sign in manually</span>
           <hr style={{ flex: 1, borderColor: "var(--border-color)" }} />
         </div>
 
         {error && (
-          <div style={{ padding: "10px", backgroundColor: "#fee2e2", color: "#991b1b", borderRadius: "var(--radius-md)", fontSize: "0.85rem", marginBottom: "14px" }}>
+          <div
+            style={{
+              padding: "10px",
+              backgroundColor: "#fee2e2",
+              color: "#991b1b",
+              borderRadius: "var(--radius-md)",
+              fontSize: "0.85rem",
+              marginBottom: "14px"
+            }}
+          >
             ⚠️ {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+        <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
           <div className="form-group">
-            <label className="form-label">Campus Email</label>
+            <label htmlFor="loginEmail" className="form-label">
+              {isAdminRole ? "Administrator Email" : "Student Campus Email"}
+            </label>
             <input
+              id="loginEmail"
               type="email"
               className="form-input"
-              placeholder="e.g. yourname@chitkara.edu.in"
+              placeholder={isAdminRole ? "admin@chitkara.edu.in" : "aarav.sharma@chitkara.edu.in"}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -124,20 +249,11 @@ export function Login() {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Role Persona</label>
-            <select
-              className="form-select"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-            >
-              <option value="student">👨‍🎓 Student</option>
-              <option value="admin">🏛️ Campus Administrator</option>
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label className="form-label">Password</label>
+            <label htmlFor="loginPassword" className="form-label">
+              Password
+            </label>
             <input
+              id="loginPassword"
               type="password"
               className="form-input"
               placeholder="••••••••"
@@ -149,15 +265,15 @@ export function Login() {
             </span>
           </div>
 
-          <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: "8px" }}>
-            Sign In to UniFix
+          <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: "6px" }}>
+            {isAdminRole ? "Sign In as Admin →" : "Sign In as Student →"}
           </button>
         </form>
 
-        <div style={{ textAlign: "center", marginTop: "20px", fontSize: "0.88rem", color: "var(--text-muted)" }}>
-          Don't have a demo account?{" "}
+        <div style={{ textAlign: "center", marginTop: "18px", fontSize: "0.86rem", color: "var(--text-muted)" }}>
+          New student?{" "}
           <Link to="/register" style={{ color: "var(--primary)", fontWeight: 700 }}>
-            Register Student
+            Register Student Account
           </Link>
         </div>
       </div>
